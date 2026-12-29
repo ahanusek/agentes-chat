@@ -47,10 +47,10 @@ function plist(entries) {
 }
 
 /** The extension's Info.plist: a notification service, its principal class, and the app group it reads faces from. */
-function extensionInfo(bundle) {
+function extensionInfo(bundle, name = "agentes") {
   return {
     CFBundleDevelopmentRegion: "$(DEVELOPMENT_LANGUAGE)",
-    CFBundleDisplayName: "agentes",
+    CFBundleDisplayName: name,
     CFBundleExecutable: "$(EXECUTABLE_NAME)",
     CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)",
     CFBundleInfoDictionaryVersion: "6.0",
@@ -127,7 +127,7 @@ const withExtensionFiles = (config) =>
       const dir = path.join(cfg.modRequest.platformProjectRoot, TARGET);
       const bundle = bundleOf(cfg);
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, "Info.plist"), plist(extensionInfo(bundle)));
+      fs.writeFileSync(path.join(dir, "Info.plist"), plist(extensionInfo(bundle, cfg.name)));
       fs.writeFileSync(path.join(dir, `${TARGET}.entitlements`), plist(extensionEntitlements(bundle)));
       return cfg;
     },

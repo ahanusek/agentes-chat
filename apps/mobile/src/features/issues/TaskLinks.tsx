@@ -2,9 +2,12 @@ import { type Issue, useChannels, useDms } from "@agenteschat/client";
 import { upperFirst } from "@agenteschat/client/lib/format";
 import { githubLinkLabel } from "@agenteschat/client/lib/github-link";
 import { webUrl } from "@agenteschat/client/lib/guards";
+import { progress } from "@agenteschat/client/lib/task-tree";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
+import { LAB } from "@/config";
+import { useOrg } from "@/providers/org";
 import { GroupedHeader, GroupedList, GroupedRow, ROW_ICON, SCREEN_X } from "@/ui";
 import { SocialMark } from "@/ui/auth/SocialMarks";
 import { router } from "@/ui/navigation";
@@ -14,6 +17,7 @@ import { fileRowOf, wrappingName } from "../files/file-row";
 import { openFile } from "../files/open";
 import { useArtifacts } from "../files/source";
 import { chatHref } from "../links/logic";
+import { mayCreate } from "../new/logic";
 import { useColors, useOrgId } from "../shared/hooks";
 import { Tile } from "../shared/parts";
 import { taskTitleText } from "./logic";
@@ -69,10 +73,13 @@ export function TaskFiles({ issue: i }: { issue: Issue }) {
 export function SubTasks({ issue: i }: { issue: Issue }) {
   const { t } = useTranslation();
   const subs = i.subIssues ?? [];
-  if (subs.length === 0) return null;
-  const done = subs.filter((s) => s.status === "done").length;
+  const { org } = useOrg();
+  const canAdd = LAB && mayCreate(org, "task") && !i.parentIssueId && !i.project?.archived;
+  if (!canAdd && subs.length === 0) return null;
+  const { done, total } = progress(subs);
+  const project = i.project ? `&project=${encodeURIComponent(i.project.id)}` : "";
   return (
-    <Part title={t("mobile.issues.subIssues")} note={t("mobile.issues.criteriaOf", { done, total: subs.length })}>
+    <Part title={t("mobile.issues.subIssues")} note={total ? t("mobile.issues.criteriaOf", { done, total }) : ""}>
       <GroupedList>
         {subs.map((s) => (
           <GroupedRow
@@ -85,6 +92,13 @@ export function SubTasks({ issue: i }: { issue: Issue }) {
             onPress={() => router.push(`/issues/${s.number}`)}
           />
         ))}
+        {canAdd && (
+          <GroupedRow
+            label={t("issues.addSubtask")}
+            logo={<Tile icon="plus" size={GROUPED_ROW.lead} />}
+            onPress={() => router.push(`/issues/new?parent=${encodeURIComponent(i.id)}${project}`)}
+          />
+        )}
       </GroupedList>
     </Part>
   );

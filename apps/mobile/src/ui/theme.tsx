@@ -18,8 +18,10 @@ import {
   ReduceMotion,
   useReducedMotion as useInitialReducedMotion,
 } from "react-native-reanimated";
+import { LAB } from "@/config";
 import { readValueSync, STORED, writeValue } from "@/lib/storage";
 import { type FieldEdges, fieldEdges } from "./field-surface";
+import { labColors } from "./lab";
 import {
   type AppColors,
   appColors,
@@ -133,9 +135,10 @@ export function makeTheme(
   reducedTransparency = false,
 ): Omit<Theme, "preference" | "setPreference"> {
   const s = appShadows(scheme, os);
+  const colors = appColors(scheme, os);
   return {
     scheme,
-    colors: appColors(scheme, os),
+    colors: LAB ? labColors(colors, scheme) : colors,
     paper: false,
     fieldEdges: fieldEdges(scheme, moreContrast),
     moreContrast,
@@ -153,6 +156,7 @@ const ThemeContext = createContext<Theme | null>(null);
 /** The person's choice as kept on this phone ("system" when none). */
 function storedPreference(): ThemePreference {
   const saved = readValueSync(STORED.theme);
+  if (!saved && LAB) return "dark";
   return saved === "light" || saved === "dark" ? saved : "system";
 }
 

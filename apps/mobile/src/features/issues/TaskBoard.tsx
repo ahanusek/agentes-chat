@@ -4,10 +4,12 @@ import { Fragment, type Ref, useImperativeHandle, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition } from "react-native-reanimated";
+import { LAB } from "@/config";
 import { SCREEN_X, Text, useReducedMotion } from "@/ui";
 import { router } from "@/ui/navigation";
 import { useContentWidth, useReadableSide } from "@/ui/pane";
 import { SPACE } from "@/ui/rhythm";
+import { TaskFamily } from "../workspace/TaskFamily";
 import type { BoardColumn } from "./logic";
 import { BoardCard, ColumnHeader, useColumnLabel } from "./parts";
 
@@ -153,6 +155,7 @@ function Column({
                       mentions={counts?.mentions ?? 0}
                       unread={counts?.unread ?? 0}
                     />
+                    {LAB && <TaskFamily issue={i} />}
                   </Animated.View>
                 );
               })}

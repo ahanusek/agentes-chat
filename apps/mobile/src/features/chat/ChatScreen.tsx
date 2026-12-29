@@ -22,6 +22,7 @@ import { Dimensions, type LayoutChangeEvent, Platform, ScrollView, StyleSheet, V
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import { useAnimatedStyle, useDerivedValue, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LAB } from "@/config";
 import { startChatOpen } from "@/lib/perf";
 import { markChatOpening, markChatOpeningAfter, noteChatScreen, PERF_BENCH } from "@/lib/perf-bench";
 import { holdOpenConversation } from "@/lib/push";
@@ -49,6 +50,7 @@ import { useColors, useDirectory, useErrorToast, useMeId, useMyHandle, useOrgId,
 import { FocusLive } from "../shared/parts";
 import { SheetHostProvider, useSheet } from "../shared/SheetHost";
 import { useUnanswered } from "../shared/unanswered";
+import { ConversationTabs, TAB_HEIGHT } from "../workspace/WorkspaceNavigation";
 import { MAX_PENDING } from "./AttachmentStrip";
 import { AskStore, DOCK_STAYS } from "./ask-store";
 import { AskProbes, AskStoreProvider, useAwayAsk } from "./asks";
@@ -687,7 +689,9 @@ function Chat({
   // Peeked at from the list (iOS's long press): no bar and no composer, only its title at the top of the plate (no
   // stack's header there to measure: read without `useHeaderHeight`, which throws where there is none).
   const barHeight = useContext(HeaderHeightContext) ?? 0;
-  const headerHeight = peeking ? PEEK_BAR : OPAQUE_BAR && pane === null ? 0 : barHeight;
+  const barBottom = peeking ? PEEK_BAR : OPAQUE_BAR && pane === null ? 0 : barHeight;
+  const tabs = LAB && !peeking && !isThread && !codeId;
+  const headerHeight = barBottom + (tabs ? TAB_HEIGHT : 0);
   const { band: topBand, hold: topHold } = barFade(headerHeight);
   // Android: the bar's own band, exactly its height, in the page's color: the bar and the conversation are one ground,
   // which its words fade into (`topEdge`). The same over a background or a pinned card.
@@ -953,6 +957,7 @@ function Chat({
               onHoldPill={onHoldPill}
               leavePlace={leavePlace}
             />
+            {tabs && <ConversationTabs top={barBottom} channelId={channelId} />}
             {hasPin ? (
               // The bar is see-through (the conversation runs under it): an open mission's card starts below it. Pinned
               // messages have no bar here: they wait above the first message, revealed by pulling down (`PinnedLines`).

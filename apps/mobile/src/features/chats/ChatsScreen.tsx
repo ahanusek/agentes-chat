@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { frameClock } from "@/agent/clock";
+import { APP_NAME, LAB } from "@/config";
 import { afterLaunch } from "@/lib/after-launch";
 import { markFirstRows } from "@/lib/perf";
 import { hydrateSavedChat, hydrateSavedTab } from "@/lib/snapshot";
@@ -61,6 +62,7 @@ import { useTabHeader } from "../shared/tabHeader";
 import { useUnanswered } from "../shared/unanswered";
 import { alongInAccessory } from "../work-along/logic";
 import { useHasWorkAlong } from "../work-along/WorkAlong";
+import { LabHeading, WorkspaceLinks } from "../workspace/WorkspaceNavigation";
 import { ChatsSplit, OpenFirstChat, SplitHandoff } from "./ChatsSplit";
 import { DeletingNotice } from "./DeletingNotice";
 import { filterCounts, filterRows, type ListFilter } from "./filter";
@@ -604,9 +606,9 @@ function Home() {
       // The sky stands behind the bar and scrolls with the list: the title is drawn with it.
       drawnTitle
       // An empty home has a sky of its own, in the card that invites the first agent.
-      backdrop={empty ? undefined : sky}
-      barGround={skyBar}
-      below={bare ? undefined : <Greeting after={ask} room={layout.field && list.loading} />}
+      backdrop={empty || LAB ? undefined : sky}
+      barGround={LAB ? undefined : skyBar}
+      below={bare || LAB ? undefined : <Greeting after={ask} room={layout.field && list.loading} />}
       moves={comesUp}
       pull={pull}
       pullArt={(at: PullPlace) => <PullHand at={at} came={came} />}
@@ -622,6 +624,7 @@ function Home() {
         </>
       )}
     >
+      {LAB && <LabHeading name={org?.name ?? APP_NAME} />}
       <HomeFocus
         onFresh={setFresh}
         recent={
@@ -634,6 +637,7 @@ function Home() {
             : ""
         }
       />
+      {LAB && !org?.deletion && <WorkspaceLinks />}
       <BackClears filtered={filter !== "all"} onWhole={showAll} />
       {opener ? <OpenFirstChat channelId={first?.channelId ?? null} threadId={first?.threadId ?? null} /> : null}
       {/* Being deleted, its line comes first and alone: its work stopped, nothing else is news (ADR 0088 §7). */}

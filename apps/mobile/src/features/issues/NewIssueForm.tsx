@@ -17,12 +17,14 @@ import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
+import { LAB } from "@/config";
 import { GROUPED_ROW, GroupedFooter, GroupedHeader, GroupedList, GroupedRow, useToast } from "@/ui";
 import { NAME_MOST } from "../new/write";
 import { wholeOf } from "../new/written";
 import { chooseAction, SettingsPage, useUnsavedGuard } from "../settings/parts";
 import { Face } from "../shared/Face";
 import { useDirectory, useErrorToast, useMeId, useOrgId } from "../shared/hooks";
+import { isSafeId } from "../shared/logic";
 import { goBack, successHaptic } from "../shared/parts";
 import { SheetHostProvider, useSheet } from "../shared/SheetHost";
 import { overLimit, TextArea } from "../shared/TextArea";
@@ -69,7 +71,14 @@ function TaskForm() {
   const ai = useAiStatus(orgId);
   const columns = useIssueColumns(orgId);
   const columnLabel = useColumnLabel();
-  const from = useLocalSearchParams<{ column?: string; project?: string; agent?: string; written?: string }>();
+  const from = useLocalSearchParams<{
+    column?: string;
+    project?: string;
+    agent?: string;
+    written?: string;
+    parent?: string;
+  }>();
+  const parent = LAB && isSafeId(from.parent) ? from.parent : undefined;
   const [begun] = useState(() => wholeOf("task", from.written));
   const projects = pickableProjects(useIssueProjects(orgId).data?.projects ?? []);
   const [projectId, setProjectId] = useState<string | null>(begun?.projectId ?? from.project ?? null);
@@ -107,12 +116,12 @@ function TaskForm() {
         type: "create",
         input: {
           title: title.trim(),
+          ...(parent ? { parentIssueId: parent } : { audience }),
           description: text.trim(),
           assignees: who.filter((a) => a !== starter),
           priority,
           dueDate: due,
           ...(project ? { projectId: project.id } : {}),
-          audience,
         },
       },
       {
@@ -152,7 +161,7 @@ function TaskForm() {
   };
   return (
     <SettingsPage
-      title={t("mobile.issues.form.title")}
+      title={t(parent ? "issues.addSubtask" : "mobile.issues.form.title")}
       action={{ label: t("mobile.issues.form.create"), disabled: !ready, onPress: submit }}
       locked={action.isPending}
       toolbar
@@ -230,16 +239,18 @@ function TaskForm() {
               menu
               onPress={() => void askDue()}
             />
-            <GroupedRow
-              icon={audience.mode === "everyone" ? "globe" : "lock"}
-              label={t("whoSees.label")}
-              value={seesLabel(audience)}
-              wholeValue
-              menu
-              onPress={() =>
-                sheet.open(<WhoWillSeeTray title={t("whoSees.taskTitle")} value={audience} apply={setAudience} />)
-              }
-            />
+            {!parent && (
+              <GroupedRow
+                icon={audience.mode === "everyone" ? "globe" : "lock"}
+                label={t("whoSees.label")}
+                value={seesLabel(audience)}
+                wholeValue
+                menu
+                onPress={() =>
+                  sheet.open(<WhoWillSeeTray title={t("whoSees.taskTitle")} value={audience} apply={setAudience} />)
+                }
+              />
+            )}
           </GroupedList>
         </View>
       </View>

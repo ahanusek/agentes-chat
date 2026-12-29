@@ -8,6 +8,7 @@ import { DOCS_SITE } from "@agenteschat/i18n/docs";
 import { useQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native";
+import { APP_NAME, LAB, LAB_SOURCE } from "@/config";
 import { useOrgMaybe } from "@/providers/org";
 import { GroupedFooter, GroupedList, GroupedRow, Text } from "@/ui";
 import { openPage } from "../ai/parts";
@@ -36,6 +37,9 @@ export function AboutPage() {
     <Page title={t("settings.section.about")}>
       <Gap />
       <GroupedList>
+        {LAB && (
+          <GroupedRow label={APP_NAME} sub={t("settings.about.source")} chevron onPress={() => openPage(LAB_SOURCE)} />
+        )}
         <GroupedRow
           label={t("settings.about.version")}
           value={instance.data?.version ?? (instance.isError ? t("mobile.common.retry") : "…")}

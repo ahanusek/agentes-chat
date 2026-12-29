@@ -4,13 +4,17 @@ import Constants from "expo-constants";
 /** Removes trailing slashes: "https://app.agentes.chat/" → "https://app.agentes.chat". */
 export const trimBase = (url: string) => url.replace(/\/+$/, "");
 
-const extra = (Constants.expoConfig?.extra ?? {}) as { apiUrl?: string; variant?: string };
+const extra = (Constants.expoConfig?.extra ?? {}) as { apiUrl?: string; variant?: string; lab?: boolean };
 
 /**
  * The build's server: `extra.apiUrl` from app.config.ts (env `EXPO_PUBLIC_API_URL` at build time). The person
  * can choose another one ("Seu servidor"); read the current one with `serverUrl()` (src/lib/server.ts).
  */
 export const API_URL = trimBase(extra.apiUrl ?? process.env.EXPO_PUBLIC_API_URL ?? CLOUD_SERVER);
+
+export const LAB = extra.lab === true;
+export const APP_NAME = LAB ? "SylwetkaPro Lab" : "agentes.chat";
+export const LAB_SOURCE = "https://github.com/ahanusek/agentes-chat/tree/feature/ios-workspace";
 
 /** "development" | "preview" | "production". */
 export const APP_VARIANT = extra.variant ?? "production";

@@ -6,13 +6,24 @@ import { Stack, useIsFocused, useNavigation } from "expo-router";
 import { useFocusEffect } from "expo-router/react-navigation";
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BackHandler, Keyboard, Platform, StyleSheet, type TextInput, useWindowDimensions, View } from "react-native";
+import {
+  BackHandler,
+  Image,
+  Keyboard,
+  Platform,
+  StyleSheet,
+  type TextInput,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { KeyboardAwareScrollView, useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, { Easing, FadeInUp, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PixelOrbit } from "@/agent/PixelOrbit";
+import { APP_NAME, LAB } from "@/config";
 import { useLaunched } from "@/features/launch/launched";
 import { reportError } from "@/lib/error-reports";
+import { useServer } from "@/lib/server";
 import { readValueSync } from "@/lib/storage";
 import { TeamSky } from "@/sky/Sky";
 import { AuthField } from "@/ui/auth/AuthField";
@@ -27,6 +38,7 @@ import { type HeaderAction, useHeaderActionOptions } from "@/ui/headerActions";
 import { Icon } from "@/ui/Icon";
 import { LineIcon } from "@/ui/LineIcon";
 import { Locked } from "@/ui/Locked";
+import { LAB_ACCENT, LAB_INK, LAB_MARK } from "@/ui/lab";
 import { router } from "@/ui/navigation";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
@@ -265,6 +277,7 @@ export function SignInScreen({
   // The bar: back one stage where there is one (else the system's own, over a screen under this one), and where the
   // sign-in goes while no address is answered for yet.
   const server = useServerMenu();
+  const host = useServer().replace(/^https?:\/\//, "");
   const backAction: HeaderAction = {
     icon: "back",
     sf: "chevron.left",
@@ -314,33 +327,57 @@ export function SignInScreen({
       >
         <View
           style={[styles.sky, { minHeight: insets.top + SKY_MIN }]}
-          accessibilityLabel={t("mobile.auth.skyLabel")}
+          accessibilityLabel={LAB ? APP_NAME : t("mobile.auth.skyLabel")}
           accessibilityRole="image"
         >
-          <TeamSky glow={glow} fade={fade} style={[styles.drawing, { height: drawn }]} />
-          <View style={styles.ground}>
-            <Animated.View style={[styles.team, teamStyle]}>
-              <SignInTeam cover gaze={look.gaze} expression={look.expression} mode={busy ? "run" : "idle"} />
-            </Animated.View>
-          </View>
+          {LAB ? (
+            <View style={styles.ground}>
+              <Animated.View style={teamStyle}>
+                <Image source={LAB_MARK} style={{ width: 96, height: 96, borderRadius: 22 }} />
+              </Animated.View>
+            </View>
+          ) : (
+            <>
+              <TeamSky glow={glow} fade={fade} style={[styles.drawing, { height: drawn }]} />
+              <View style={styles.ground}>
+                <Animated.View style={[styles.team, teamStyle]}>
+                  <SignInTeam cover gaze={look.gaze} expression={look.expression} mode={busy ? "run" : "idle"} />
+                </Animated.View>
+              </View>
+            </>
+          )}
         </View>
         <Animated.View key={`${stage}-${mode}`} entering={reducedMotion ? undefined : STAGE_IN} style={styles.body}>
           {stage === "cover" && words ? (
             <>
-              <StageWords title={t(words.title)} lead={purpose ?? (words.lead && t(words.lead))} />
+              <StageWords
+                title={LAB ? APP_NAME : t(words.title)}
+                lead={purpose ?? (LAB ? host : words.lead && t(words.lead))}
+              />
               <View style={styles.ways}>
                 <ErrorLine error={error} />
                 {unconfirmed ? (
                   <Quiet label={t("auth.unconfirmedReset")} onPress={() => push("forgot", email.trim(), options)} />
                 ) : null}
-                <Button variant="primary" wide label={t("auth.createAccount")} onPress={() => toEmail("up")} />
+                {!LAB && (
+                  <Button variant="primary" wide label={t("auth.createAccount")} onPress={() => toEmail("up")} />
+                )}
                 <Button
-                  variant="secondary"
+                  variant={LAB ? "primary" : "secondary"}
+                  {...(LAB ? { tint: LAB_ACCENT, tintInk: LAB_INK } : {})}
                   wide
                   leading={(color) => <Icon name="mail" size={18} color={color} />}
                   label={t("mobile.auth.cover.email")}
                   onPress={() => toEmail("in")}
                 />
+                {LAB && (
+                  <Button
+                    variant="secondary"
+                    wide
+                    label={t("mobile.auth.server.scan")}
+                    onPress={() => router.push("/scan")}
+                  />
+                )}
                 {providers.length > 0 ? (
                   <>
                     <OrDivider label={t("mobile.common.or")} />

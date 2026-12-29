@@ -5,8 +5,15 @@ const ROOT = join(import.meta.dir, "..");
 const DEFAULT = "chat.agentes.app";
 
 /** The config as `expo prebuild` resolves it with this environment: `app.config.ts` reads it once, as it loads. */
-function resolve(env: { APP_ID?: string; APP_VARIANT?: string }) {
-  const { APP_ID: _id, APP_VARIANT: _variant, ...rest } = process.env;
+function resolve(env: { APP_ID?: string; APP_VARIANT?: string; APP_PLATFORM?: string }) {
+  const {
+    APP_ID: _id,
+    APP_VARIANT: _variant,
+    APP_PLATFORM: _platform,
+    EAS_BUILD_PLATFORM: _easPlatform,
+    EXPO_PUBLIC_API_URL: _url,
+    ...rest
+  } = process.env;
   const script = 'import config from "./app.config"; console.log(JSON.stringify(config({ config: {} })));';
   const run = Bun.spawnSync([process.execPath, "-e", script], { cwd: ROOT, env: { ...rest, ...env } });
   expect(run.stderr.toString()).toBe("");
@@ -15,6 +22,15 @@ function resolve(env: { APP_ID?: string; APP_VARIANT?: string }) {
 }
 
 describe("APP_ID, the app under another bundle id and package", () => {
+  test("the iOS build starts on the Lab server with its own bundle id", () => {
+    const { config } = resolve({ APP_PLATFORM: "ios" });
+    expect(config).toMatchObject({
+      name: "SylwetkaPro Lab",
+      ios: { bundleIdentifier: "pl.ahanusek.sylwetkaprolab" },
+      extra: { lab: true, apiUrl: "https://dev.ahanusek.pl" },
+    });
+  });
+
   test("unset or empty (a workflow whose variable isn't set) is the default", () => {
     const { text, config } = resolve({});
     expect(config.ios.bundleIdentifier).toBe(DEFAULT);

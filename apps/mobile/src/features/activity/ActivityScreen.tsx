@@ -37,6 +37,7 @@ import { useWarm } from "../links/warm";
 import { BackClears } from "../shared/BackClears";
 import { LoadFailed, NoneHere } from "../shared/FirstUse";
 import { useGrowingList, useNextPage, useNow, useOrgId, usePullRefresh, useSavedTab } from "../shared/hooks";
+import { PaperScreen } from "../shared/PaperScreen";
 import { PlaceScreen } from "../shared/PlaceScreen";
 import { useWaitingApprovals } from "../shared/queries";
 import { RetryLine } from "../shared/TeamSkyEmpty";
@@ -64,7 +65,8 @@ const CARDS_FIRST = 8;
  * where it happened. "Waiting for you" reads the cards down the page, each whole. The list opens with a screen of rows
  * and grows as its end comes near.
  */
-export function ActivityScreen() {
+export function ActivityScreen({ pushed = false }: { pushed?: boolean } = {}) {
+  const Screen = pushed ? PaperScreen : PlaceScreen;
   const { t } = useTranslation();
   const orgId = useOrgId();
   const now = useNow(60_000);
@@ -99,7 +101,8 @@ export function ActivityScreen() {
       approvals.refetch(),
     ]),
   );
-  const inFront = useInFront("activity");
+  const activeTab = useInFront("activity");
+  const inFront = pushed || activeTab;
   const afresh = !inFront || pull.refreshing;
   const mine = useWaitingApprovals();
   const ones = useMemo(() => waitingOnes(waiting, known, mine, now), [waiting, known, mine, now]);
@@ -147,8 +150,8 @@ export function ActivityScreen() {
       ? inboxBrief(waiting, allDays, waiting.length + elsewhere, all.hasNextPage)
       : null;
   return (
-    <PlaceScreen
-      title={t("mobile.activity.title")}
+    <Screen
+      title={t(pushed ? "issues.inboxShort" : "mobile.activity.title")}
       pull={pull}
       shows={filter}
       grows={{ of: `${orgId} ${drawn}`, more }}
@@ -252,7 +255,7 @@ export function ActivityScreen() {
           onSelect={(n) => (n.waiting && !doors.leads(n) ? doors.whole() : doors.open(n))}
         />
       ) : null}
-    </PlaceScreen>
+    </Screen>
   );
 }
 

@@ -32,11 +32,12 @@ const variant = process.env.APP_VARIANT ?? "production";
  * fix/feature/major, as the desktop app's), so a release of one never moves the other's.
  */
 const platform = process.env.APP_PLATFORM ?? process.env.EAS_BUILD_PLATFORM;
+const lab = platform === "ios";
 const version = platform === "android" ? versions.android : versions.ios;
 const RINGS_FULL_SCREEN = process.env.RINGS_FULL_SCREEN !== "0";
 const suffix = variant === "production" ? "" : `.${variant}`;
-const appId = process.env.APP_ID || "chat.agentes.app";
-const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? "https://app.agentes.chat";
+const appId = process.env.APP_ID || (lab ? "pl.ahanusek.sylwetkaprolab" : "chat.agentes.app");
+const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? (lab ? "https://dev.ahanusek.pl" : "https://app.agentes.chat");
 // Links to this host open the app (universal links / App Links); the server publishes the matching /.well-known
 // files (apps/server/src/app-links.ts).
 const linkHost = new URL(apiUrl).host;
@@ -104,8 +105,11 @@ export const APP_LINK_PATTERNS = [
 ];
 /** The app icons (ADR 0179), one folder each: packages/ui/scripts/app-icons.mjs writes them. */
 const ICONS = "./assets/app-icons";
+const labIcon = "./assets/images/lab.png";
+const splash = lab ? labIcon : "./assets/images/splash-icon.png";
+const appName = lab ? "SylwetkaPro Lab" : "agentes";
 // Our EAS project on expo.dev (not a secret: it only names the project).
-const projectId = process.env.EAS_PROJECT_ID ?? "8514d5b3-87e0-4980-89a0-4c692f6f4702";
+const projectId = process.env.EAS_PROJECT_ID ?? (lab ? "" : "8514d5b3-87e0-4980-89a0-4c692f6f4702");
 // expo-image-picker and expo-camera both set iOS's camera text: one text for every use (pictures, QR codes, calls).
 const CAMERA_USE = "To take pictures for your conversations, scan QR codes and show you on camera in calls.";
 
@@ -118,8 +122,8 @@ export const LEGACY_REDIRECTS = [{ source: "/threads", destination: "/conversati
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: variant === "production" ? "agentes" : `agentes ${variant}`,
-  slug: "agentes",
+  name: variant === "production" ? appName : `${appName} ${variant}`,
+  slug: lab ? "sylwetkapro-lab" : "agentes",
   scheme: "agenteschat",
   version,
   // Upright everywhere (the plugin below); only the agent's screen, in control, lies down (`useSideways`).
@@ -127,18 +131,20 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // The icon the app ships with (ADR 0179): the agent leaning in, Espiando, on the night sky (packages/client's
   // `PHONE_APP_ICON`); the others a person may pick are added by ./plugins/with-app-icons. All of them come from
   // packages/ui/scripts/app-icons.mjs.
-  icon: `${ICONS}/peekNight/ios.png`,
+  icon: lab ? labIcon : `${ICONS}/peekNight/ios.png`,
   userInterfaceStyle: "automatic",
   ios: {
     bundleIdentifier: `${appId}${suffix}`,
     ...(process.env.APPLE_TEAM_ID ? { appleTeamId: process.env.APPLE_TEAM_ID } : {}),
     ...(process.env.IOS_BUILD_NUMBER ? { buildNumber: process.env.IOS_BUILD_NUMBER } : {}),
     // Light, dark and tinted (iOS 18).
-    icon: {
-      light: `${ICONS}/peekNight/ios.png`,
-      dark: `${ICONS}/peekNight/ios-dark.png`,
-      tinted: `${ICONS}/peekNight/ios-tinted.png`,
-    },
+    icon: lab
+      ? labIcon
+      : {
+          light: `${ICONS}/peekNight/ios.png`,
+          dark: `${ICONS}/peekNight/ios-dark.png`,
+          tinted: `${ICONS}/peekNight/ios-tinted.png`,
+        },
     // On iPad too, as a tablet app: every orientation and Split View (no full-screen requirement), the large-screen
     // layout of ADR 0212 (two panes from 600 points, `homeOrientation` free there); also what lets it resize on a Mac.
     supportsTablet: true,
@@ -229,11 +235,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         // The first frame of the splash (src/features/launch): same image, size and background as the app (white in
         // light), so the hand-over doesn't show. Keep LOGO in launch/logic.ts in step.
-        image: "./assets/images/splash-icon.png",
+        image: splash,
         imageWidth: 120,
         resizeMode: "contain",
-        backgroundColor: "#ffffff",
-        dark: { image: "./assets/images/splash-icon.png", backgroundColor: "#000000" },
+        backgroundColor: lab ? "#131416" : "#ffffff",
+        dark: { image: splash, backgroundColor: lab ? "#131416" : "#000000" },
       },
     ],
     [
@@ -269,7 +275,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       { fonts: ["./assets/fonts/FunnelDisplay-Light.ttf", "./assets/fonts/Doto-Rond100-SemiBold.ttf"] },
     ],
     // The app icons a person may pick (ADR 0179): iOS's alternate icons and Android's launcher aliases.
-    "./plugins/with-app-icons",
+    ...(lab ? [] : ["./plugins/with-app-icons"]),
     [
       "expo-image-picker",
       {
@@ -340,7 +346,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     // The Apple Watch app and its complications (ADR 0279): two watchOS targets built from apps/mobile/watch, the app
     // embedded in this one. The iPhone hands it the session (modules/watch-link).
-    "./plugins/with-watch-app",
+    ...(lab ? [] : ["./plugins/with-watch-app"]),
     // The sender's face on a push, in place of the app's icon (ADR 0071, addendum of 2026-12-10): a notification
     // service extension built from apps/mobile/notification-service, which reads the faces the app saves in the app
     // group (modules/push-faces), and the Communication Notifications entitlement.
@@ -386,6 +392,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   experiments: { typedRoutes: false },
   extra: {
     apiUrl,
+    lab,
     variant,
     // The Xcode an iOS build was made with ("1620", "16C5032a"), for its error reports: expo-constants writes the
     // config the app reads in one of the build's Xcode phases, where Xcode sets these; absent anywhere else.

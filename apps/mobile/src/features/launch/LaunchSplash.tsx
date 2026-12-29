@@ -1,11 +1,13 @@
 import { useNetworkState } from "expo-network";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
+import { APP_NAME, LAB } from "@/config";
 import { markFirstFrame } from "@/lib/perf";
+import { LAB_MARK } from "@/ui/lab";
 import { SPACE } from "@/ui/rhythm";
 import { Text } from "@/ui/Text";
 import { useReducedMotion, useTheme } from "@/ui/theme";
@@ -52,7 +54,8 @@ export interface LaunchSplashProps {
 export function LaunchSplash({ ready, home, back = false, onShown, onDone, waiting }: LaunchSplashProps) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
-  const reduced = useReducedMotion();
+  const motionOff = useReducedMotion();
+  const reduced = LAB || motionOff;
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const network = useNetworkState();
@@ -148,12 +151,25 @@ export function LaunchSplash({ ready, home, back = false, onShown, onDone, waiti
       onLayout={onLayout}
       // One element for screen readers, except while it waits on the person: then its buttons are reachable.
       accessible={!asking}
-      accessibilityLabel={words ? `agentes.chat. ${words}` : "agentes.chat"}
+      accessibilityLabel={words ? `${APP_NAME}. ${words}` : APP_NAME}
       accessibilityLiveRegion="polite"
     >
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, ground]} pointerEvents="none" />
       {sky ? <OpeningSky stage={stage} clock={clock} home={landing?.sky ?? null} /> : null}
-      <OpeningAgent stage={stage} clock={clock} landing={landing} waits={late && !leaving} onSeen={onSeen} />
+      {LAB ? (
+        <View
+          style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}
+          pointerEvents="none"
+        >
+          <Image
+            source={LAB_MARK}
+            onLoad={onSeen}
+            style={{ width: 120, height: 120, borderRadius: 28, opacity: asking ? 0 : 1 }}
+          />
+        </View>
+      ) : (
+        <OpeningAgent stage={stage} clock={clock} landing={landing} waits={late && !leaving} onSeen={onSeen} />
+      )}
       {sky ? <AgentCloud stage={stage} clock={clock} home={landing?.sky ?? null} front /> : null}
       <WaitLine words={words} top={bankOf(stage) + BANK.height + SPACE[3]} />
       {asked ? (

@@ -13,13 +13,28 @@ import { liveProjectFilter, NO_PROJECT } from "@agenteschat/client/lib/issue-pro
 import { unreadElsewhere } from "@agenteschat/client/lib/issues";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
+import { useLocalSearchParams } from "expo-router";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 import type { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
+import { LAB } from "@/config";
 import { readCached, writeCached } from "@/lib/storage";
 import { useOrg } from "@/providers/org";
-import { DOCK, Dock, IconButton, PageChip, Refreshing, type RowMenuItem, SectionHeader, SkeletonList } from "@/ui";
+import {
+  DOCK,
+  Dock,
+  IconButton,
+  PAGE_X,
+  PageChip,
+  Refreshing,
+  type RowMenuItem,
+  SectionHeader,
+  Segmented,
+  SkeletonList,
+} from "@/ui";
 import { RoomyPage } from "@/ui/RoomyPage";
+import { SPACE } from "@/ui/rhythm";
 import { LIST_FIRST } from "../chats/logic";
 import { mayCreate } from "../new/logic";
 import { useWriting } from "../new/useWriting";
@@ -31,6 +46,8 @@ import { PlaceFilters } from "../shared/PlaceFilters";
 import { useSearchDock } from "../shared/SearchDock";
 import { SheetHostProvider } from "../shared/SheetHost";
 import { useSayToAgent } from "../shared/useSayToAgent";
+import { TaskFamily } from "../workspace/TaskFamily";
+import { taskFamilies } from "../workspace/task-families";
 import { issueBoard, passesFilter, type TaskFilter, type TaskGroup, taskGroups, taskTitleText } from "./logic";
 import { ProjectDot } from "./parts";
 import { StateMark } from "./StateMark";
@@ -74,7 +91,8 @@ function Tasks() {
   const { org } = useOrg();
   const meId = useMeId();
   const [view, setView] = useState<TaskView>(() => (readCached(VIEW) === "board" ? "board" : "list"));
-  const [filter, setFilter] = useState<Shown>("team");
+  const { scope } = useLocalSearchParams<{ scope?: string }>();
+  const [filter, setFilter] = useState<Shown>(LAB && scope === "mine" ? "mine" : "team");
   const [stage, setStage] = useState<IssueStatus>("todo");
   // "": every task. A project's id, or `none`.
   const [picked, setPicked] = useState("");
@@ -109,14 +127,27 @@ function Tasks() {
   const list = view === "list" || query !== "";
   const groups = useMemo(() => {
     if (!list) return [];
+    if (LAB && !query && (filter === "team" || filter === "mine")) {
+      return taskGroups(taskFamilies(listed.data ?? [], filter === "mine" ? meId : null), "all", meId);
+    }
     if (!query) return taskGroups(listed.data ?? [], filter === "idle" ? "team" : filter, meId);
     const found = (issues.data ?? []).filter((i) =>
       `${taskTitleText(i.title)} #${i.number}`.toLowerCase().includes(query),
     );
     return taskGroups(found, "all", meId);
   }, [issues.data, listed.data, list, query, filter, meId]);
-  const board = useMemo(() => issueBoard(issues.data ?? [], columns.data ?? []), [issues.data, columns.data]);
-  const mine = useMemo(() => (issues.data ?? []).filter((i) => passesFilter(i, "mine", meId)).length, [issues, meId]);
+  const board = useMemo(() => {
+    const tasks = issues.data ?? [];
+    const cards = LAB ? taskFamilies(tasks, filter === "mine" ? meId : null) : tasks;
+    return issueBoard(cards, columns.data ?? []);
+  }, [issues.data, columns.data, filter, meId]);
+  const mine = useMemo(
+    () =>
+      LAB
+        ? taskFamilies(issues.data ?? [], meId).length
+        : (issues.data ?? []).filter((i) => passesFilter(i, "mine", meId)).length,
+    [issues.data, meId],
+  );
   // A screenful of rows as the list slides in, and as many more each time its end comes near.
   const held = list
     ? groups.reduce((n, g) => n + g.items.length, 0)
@@ -191,7 +222,7 @@ function Tasks() {
   ];
   return (
     <PaperScreen
-      title={t("mobile.issues.title")}
+      title={LAB ? t(filter === "mine" ? "issues.myTasks" : "issues.projectTasks") : t("mobile.issues.title")}
       chips={
         shown ? (
           <PageChip
@@ -208,6 +239,20 @@ function Tasks() {
       dock={<Dock shape={glass} />}
       dockHeight={glass ? DOCK.height : 0}
     >
+      {LAB && !query && (
+        <View style={{ marginHorizontal: PAGE_X, marginBottom: SPACE[3] }}>
+          <Segmented
+            wide
+            size="page"
+            items={[
+              { key: "list", icon: "list", label: t("mobile.issues.viewList") },
+              { key: "board", icon: "grid", label: t("mobile.issues.viewBoard") },
+            ]}
+            value={view}
+            onChange={(v) => see(v === "board" ? "board" : "list")}
+          />
+        </View>
+      )}
       {all.isLoading ? (
         // Loading: the rows' own shape, never a spinner.
         <SkeletonList rows={6} />
@@ -321,14 +366,16 @@ function TaskGroups({
           row += 1;
           const counts = unread.get(i.id);
           return row > rows ? null : (
-            <TaskRow
-              key={i.id}
-              issue={i}
-              live={row <= LIVE_ROWS}
-              project={project}
-              unread={counts?.unread ?? 0}
-              mentions={counts?.mentions ?? 0}
-            />
+            <Fragment key={i.id}>
+              <TaskRow
+                issue={i}
+                live={row <= LIVE_ROWS}
+                project={project}
+                unread={counts?.unread ?? 0}
+                mentions={counts?.mentions ?? 0}
+              />
+              {LAB && <TaskFamily issue={i} />}
+            </Fragment>
           );
         })}
       </Fragment>
