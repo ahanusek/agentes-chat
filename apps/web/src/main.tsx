@@ -19,6 +19,7 @@ import { ErrorBoundary } from "@agenteschat/client/lib/error-boundary";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { holdSkies, installTitleTips, trackInput, watchSight } from "@agenteschat/ui";
 import { notifyManager } from "@tanstack/react-query";
+import { layoutFor } from "./app/layout";
 import { AppProviders, type AppServices } from "./app/providers";
 import { createQueryClient } from "./app/query-client";
 import { backToSignIn } from "./app/unauthorized";
@@ -368,7 +369,7 @@ void arrived
             </I18nextProvider>
           )}
         >
-          <AppProviders services={services} layout={inDesktopApp() ? "classic" : "web"}>
+          <AppProviders services={services} layout={layoutFor(platform)}>
             <RouterProvider router={router} />
           </AppProviders>
         </ErrorBoundary>

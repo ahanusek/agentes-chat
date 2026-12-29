@@ -153,7 +153,14 @@ import { switchAccount } from "@/lib/accounts";
 import { requestAgentPanel } from "@/lib/agent-panel-ask";
 import { requestChannelDetails } from "@/lib/channel-details";
 import type { MenuEntry } from "@/lib/context-menu";
-import { desktopHasSettingsLayer, onPhoneAsk, openThisDeviceSettings, takePhoneAsk, thisMac } from "@/lib/desktop";
+import {
+  desktopHasSettingsLayer,
+  inDesktopApp,
+  onPhoneAsk,
+  openThisDeviceSettings,
+  takePhoneAsk,
+  thisMac,
+} from "@/lib/desktop";
 import { entityMenu } from "@/lib/entity-menu";
 import { keysInTurn, moveStep } from "@/lib/keys";
 import { lazyDialog } from "@/lib/lazy-dialog";
@@ -484,11 +491,11 @@ export const Sidebar = memo(function Sidebar() {
   // Narrow screens: the sidebar is a drawer (id, open state, close on link / swipe).
   const drawer = useNavDrawer();
   // Desktop: the person can shrink the sidebar to its column (a personal workspace's: an icon rail), remembered.
-  // Tablets start shrunk and open over the page (`float`).
+  // Classic tablets start shrunk and open over the page (`float`).
   const compact = useMediaQuery(COMPACT_QUERY);
   const tablet = useMediaQuery(TABLET_QUERY);
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
-  const rail = !compact && collapsed && !(space && tablet);
+  const rail = !compact && collapsed;
   const float = !space && tablet && !collapsed;
   const singleColumn = space && !rail;
 
@@ -1099,7 +1106,7 @@ export const Sidebar = memo(function Sidebar() {
           <div className="ws-user">
             <AccountMenu />
             <span>{me.user.name}</span>
-            {(!tablet || compact) && <Button {...collapseProps} size="sm" />}
+            {!inDesktopApp() && <Button {...collapseProps} size="sm" />}
           </div>
         </div>
       )}
