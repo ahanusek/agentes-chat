@@ -3,6 +3,7 @@ import { Button } from "@agenteschat/ui";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useWebLayout } from "@/app/layout";
 import { desktopPlatform } from "@/lib/desktop";
 import { useNavDrawer } from "./NavDrawer";
 import { useOrg } from "./org-context";
@@ -19,6 +20,7 @@ import { useSidebarCollapsed } from "./sidebar-state";
 export function DesktopTitleBar() {
   const { t } = useTranslation();
   const { org } = useOrg();
+  const web = useWebLayout();
   const router = useRouter();
   const [collapsed, toggleSidebar] = useSidebarCollapsed();
   // A window narrow enough for the drawer (the app's minimum is under it): the same button opens and closes it.
@@ -48,9 +50,13 @@ export function DesktopTitleBar() {
   }, [router]);
 
   return (
-    <header className="titlebar" data-tauri-drag-region="deep" data-layout={isPersonal(org) ? undefined : "column"}>
+    <header
+      className={web ? "titlebar web-space" : "titlebar"}
+      data-tauri-drag-region="deep"
+      data-layout={web || isPersonal(org) ? undefined : "column"}
+    >
       {/* Over the sidebar, the workspace's sky goes on up behind the window's buttons (one sky with its header). */}
-      <WorkspaceSky part="bar" rail={collapsed} />
+      {!web && <WorkspaceSky part="bar" rail={collapsed} />}
       <nav className="titlebar__nav">
         <Button
           variant="ghost"

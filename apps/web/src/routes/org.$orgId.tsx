@@ -186,7 +186,6 @@ function OrgLayout() {
             <ArtifactViewerProvider>
               <NavDrawerProvider enabled={!focused}>
                 {inDesktopApp() && <DesktopTitleBar />}
-                {inDesktopApp() && <MenuBarActions orgId={membership.id} />}
                 {/* One invite dialog for the workspace (ADR 0090): the menu, ⌘K, Members and a channel open it. */}
                 <InviteDialogProvider>
                   <RemoveMemberProvider>
@@ -200,6 +199,7 @@ function OrgLayout() {
                             {/* One new agent's dialog for every way in (ADR 0164): the sidebar, the pages and the menus. */}
                             <NewAgentProvider>
                               <WorkspaceShell key={membership.id} focused={focused}>
+                                {inDesktopApp() && <MenuBarActions orgId={membership.id} />}
                                 <CommandMenu />
                                 <LodiCursor />
                                 <LeaveChannelDialog />
