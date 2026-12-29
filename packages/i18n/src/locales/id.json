@@ -9282,6 +9282,12 @@
     }
   },
   "issues": {
+    "inboxShort": "Kotak masuk",
+    "myTasks": "Tugas saya",
+    "projectTasks": "Tugas proyek",
+    "addSubtask": "Tambah subtugas",
+    "subtasks": "Subtugas",
+    "subtask": "Subtugas",
     "handedBy": "diserahkan oleh <0/>{{name}}",
     "fromDm": "dari <0>DM kamu dengan {{name}}</0>",
     "fromDmText": "dari DM kamu dengan {{name}}",

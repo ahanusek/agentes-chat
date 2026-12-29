@@ -39,6 +39,7 @@
       // Apply the saved or system theme before the first paint (no flash).
       try {
         var t = localStorage.getItem("agentes.theme");
+        if (!t && !window.__agentesDesktop) t = "dark";
         if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = t;
       } catch (e) {}

@@ -124,6 +124,7 @@ type Story = StoryObj<typeof meta>;
 const field = (root: HTMLElement) => within(root).getByLabelText("Message to #acme-ops") as HTMLTextAreaElement;
 
 export const Empty: Story = {};
+export const Stacked: Story = { args: { layout: "stacked" } };
 /** Before its conversation exists (a file's comments with none yet): the composer drawn, one press starts it. */
 export const Start: Story = {
   render: () => <ComposerStart placeholder="Write about the picture…" onStart={fn()} />,

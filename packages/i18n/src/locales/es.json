@@ -9895,6 +9895,12 @@
     }
   },
   "issues": {
+    "inboxShort": "Bandeja de entrada",
+    "myTasks": "Mis tareas",
+    "projectTasks": "Tareas del proyecto",
+    "addSubtask": "Añadir subtarea",
+    "subtasks": "Subtareas",
+    "subtask": "Subtarea",
     "handedBy": "entregada por <0/>{{name}}",
     "fromDm": "de <0>tu DM con {{name}}</0>",
     "fromDmText": "de tu DM con {{name}}",

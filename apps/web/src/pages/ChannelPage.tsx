@@ -530,7 +530,7 @@ import {
 import { MissionCommandCard } from "@/components/missions/MissionCommandCard";
 import { NewMissionDialog } from "@/components/missions/MissionDialogs";
 import { FoldedMessage } from "@/components/moderation/BlockedHere";
-import { NavToggle, useSwipePanel } from "@/components/NavDrawer";
+import { COMPACT_QUERY, NavToggle, useMediaQuery, useSwipePanel } from "@/components/NavDrawer";
 import { ChannelAccessChoice, channelNameError, typedName } from "@/components/NewChannelDialog";
 import { FailedRunFix, KeyGuardDialog, NoAiBanner, NoAiCard, useNoAiAutoOpen } from "@/components/NoAi";
 import { NoInternetFoot } from "@/components/NoInternet";
@@ -660,6 +660,8 @@ import {
   useStreams,
   useTypingSender,
 } from "@/realtime/context";
+import { ChatTabs } from "@/workspace/Navigation";
+import { useWorkspace } from "@/workspace/Workspace";
 import { ThreadPage } from "./ThreadPage";
 
 /** A live file beside the conversation: its editors come when one first opens (or in the background before). */
@@ -1513,6 +1515,8 @@ function ChannelView({
     return () => window.removeEventListener("keydown", onKey);
   }, [chrome?.panel]);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const workspace = useWorkspace();
+  const compactWindow = useMediaQuery(COMPACT_QUERY);
   const membersColumn = useMembersColumn();
   const dmSidebar = useDmSidebar();
   // The conversation's page: the docked right column stands beside it, a sheet of its own on the work's (`SideSheet`).
@@ -3943,6 +3947,7 @@ function ChannelView({
                     searching={searchOpen}
                   />
                 )}
+                {!thread && !session && !chrome?.panel && <ChatTabs />}
                 {/* Under the header: the conversation. */}
                 <div className="channel__body">
                   <div
@@ -4350,6 +4355,11 @@ function ChannelView({
                               )}
                               <div data-docked-field="">
                                 <DraftComposer
+                                  layout={
+                                    workspace && !compactWindow && !thread && !session && !chrome?.panel
+                                      ? "stacked"
+                                      : undefined
+                                  }
                                   key={edit.message?.id ?? ""}
                                   draft={box}
                                   quoteKey={boxKey}

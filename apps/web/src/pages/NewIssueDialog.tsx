@@ -63,12 +63,16 @@ export function NewIssueDialog({
   open,
   columnId,
   projectId = null,
+  initialAssignees = [],
+  initialLabel,
   columns,
   onClose,
 }: {
   open: boolean;
   /** The project whose board it was asked from: the task starts in it. */
   projectId?: string | null;
+  initialAssignees?: Actor[];
+  initialLabel?: string;
   /** The column of A fazer it was asked from (the "+" in its head); else the first. */
   columnId: string | null;
   columns: IssueColumn[];
@@ -80,6 +84,7 @@ export function NewIssueDialog({
   const toast = useToast();
   const columnTitle = useColumnTitle();
   const todoColumns = columnsOf(columns, "todo");
+  const [assignees, setAssignees] = useState<Actor[]>([]);
   const [column, setColumn] = useState<string | null>(null);
   const [openedWith, setOpenedWith] = useState<string | null | undefined>(undefined);
   const [project, setProject] = useState<string | null>(null);
@@ -88,6 +93,7 @@ export function NewIssueDialog({
     setOpenedWith(columnId);
     setColumn(columnId);
     setProject(projectId);
+    setAssignees(initialAssignees);
   }
   if (!open && openedWith !== undefined) setOpenedWith(undefined);
   const chosenColumn = todoColumns.find((c) => c.id === column) ?? todoColumns[0];
@@ -103,7 +109,6 @@ export function NewIssueDialog({
   const [description, setDescription] = useState("");
   const [criteria, setCriteria] = useState<string[]>([]);
   const [draftCriterion, setDraftCriterion] = useState("");
-  const [assignees, setAssignees] = useState<Actor[]>([]);
   const [priority, setPriority] = useState<IssuePriority>("normal");
   const [due, setDue] = useState<string | null>(null);
   const [another, setAnother] = useState(false);
@@ -192,6 +197,7 @@ export function NewIssueDialog({
           description: body.description,
           criteria: body.criteria,
           assignees: assignees.filter((a) => a !== starter),
+          ...(initialLabel ? { labels: [initialLabel] } : {}),
           priority,
           dueDate: due,
           ...(chosenProject ? { projectId: chosenProject.id } : {}),

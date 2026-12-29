@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-router";
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { type ReactNode, StrictMode } from "react";
+import type { Layout } from "@/app/layout";
 import { AppProviders, type AppServices } from "@/app/providers";
 import { createQueryClient } from "@/app/query-client";
 import type { RouterContext } from "@/app/router-context";
@@ -312,6 +313,7 @@ export async function renderApp(
   path: string,
   options: {
     api: ApiClient;
+    layout?: Layout;
     auth?: AuthClient;
     createSocket?: SocketFactory;
     strict?: boolean;
@@ -346,7 +348,7 @@ export async function renderApp(
     context: { queryClient: services.queryClient, api: options.api },
   });
   const app = (
-    <AppProviders services={services}>
+    <AppProviders services={services} layout={options.layout}>
       <RouterProvider router={router} />
     </AppProviders>
   );

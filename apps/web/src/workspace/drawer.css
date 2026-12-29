@@ -1,0 +1,199 @@
+.ws-drawer {
+  position: relative;
+  flex: 0 0 clamp(352px, 27vw, 432px);
+  display: flex;
+  flex-direction: column;
+  background: var(--ws-panel);
+  box-shadow:
+    inset 1px 0 var(--line),
+    -10px 0 32px rgb(0 0 0 / 8%);
+  outline: 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  z-index: var(--z-sticky);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ws-drawer {
+    animation: ws-enter 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes ws-enter {
+  from {
+    transform: translateX(100%);
+  }
+}
+.ws-drawer-head,
+.ws-drawer-head button,
+.ws-drawer-head strong,
+.ws-ref,
+.ws-ref button,
+.ws-add,
+.ws-insert,
+.ws-full {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ws-drawer-head {
+  flex: none;
+  min-height: 58px;
+  height: 58px;
+  padding: 0 var(--space-4);
+  gap: var(--space-3);
+  box-shadow: var(--ws-edge);
+  font-size: var(--text-sm);
+  font-weight: 540;
+}
+.ws-drawer-head strong {
+  font-size: var(--text-md);
+}
+.ws-full {
+  color: var(--muted);
+  padding: var(--space-2);
+  border-radius: var(--ws-radius);
+}
+.ws-inbox,
+.ws-detail {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: var(--space-6);
+  font-size: var(--text-sm);
+}
+.ws-inbox {
+  padding: var(--space-4) var(--space-3);
+}
+.ws-inbox .ws-switch {
+  margin: 0 var(--space-2) var(--space-4);
+}
+.ws-inbox .ib-row {
+  width: 100%;
+  padding: var(--space-4) var(--space-2);
+  box-shadow: var(--ws-edge);
+}
+.ws-ref {
+  font-weight: 520;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  margin-bottom: var(--space-2);
+}
+.ws-ref span[role="status"] {
+  margin-left: auto;
+  color: var(--ok);
+}
+.ws-detail .issue-details__title {
+  font-size: var(--text-h2);
+  letter-spacing: -0.04em;
+  line-height: 1.32;
+  font-weight: 610;
+}
+.ws-detail .issue-description {
+  color: var(--ink-muted);
+  line-height: 1.55;
+  font-size: var(--text-sm);
+}
+.ws-detail .issue-inplace {
+  margin-bottom: var(--space-3);
+}
+.ws-fields {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: var(--space-4);
+}
+.ws-fields > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 42% minmax(0, 1fr);
+  min-height: 34px;
+  overflow-wrap: anywhere;
+}
+.ws-fields > div > span:first-child {
+  color: var(--ink-muted);
+}
+.ws-fields > div > button {
+  justify-self: start;
+  max-width: 100%;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  box-shadow: none;
+  background: transparent;
+}
+.ws-fields > div > button:hover {
+  background: var(--ws-soft);
+}
+.ws-labels {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2);
+  text-align: left;
+}
+.ws-labels::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ws-violet, var(--agent));
+}
+.ws-parts,
+.ws-related {
+  display: grid;
+  gap: var(--space-2);
+  box-shadow: inset 0 1px var(--line);
+  padding-top: var(--space-4);
+  margin-top: var(--space-4);
+}
+.ws-parts strong,
+.ws-related strong {
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 2;
+}
+.ws-parts small {
+  margin-left: var(--space-2);
+  line-height: 1.6;
+}
+.ws-add {
+  min-height: var(--control-h-sm);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.ws-insert {
+  min-width: 0;
+}
+.ws-insert input {
+  min-width: 0;
+}
+.ws-related a {
+  overflow-wrap: anywhere;
+  color: var(--ink2);
+}
+.ws-related a:hover {
+  color: var(--ws-accent);
+}
+.ws-drawer > .task-talk {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 1199px) {
+  .ws-drawer {
+    flex-basis: 360px;
+  }
+}
+@container workspace (max-width: 640px) {
+  .ws-drawer {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(100%, 390px);
+    z-index: var(--z-docked);
+  }
+  .ws-drawer-head {
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+  }
+}

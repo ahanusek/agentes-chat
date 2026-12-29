@@ -9250,6 +9250,12 @@
     }
   },
   "issues": {
+    "inboxShort": "受信トレイ",
+    "myTasks": "自分のタスク",
+    "projectTasks": "プロジェクトのタスク",
+    "addSubtask": "サブタスクを追加",
+    "subtasks": "サブタスク",
+    "subtask": "サブタスク",
     "handedBy": "<0/>{{name}}から引き継ぎ",
     "fromDm": "<0>{{name}}とのDM</0>から",
     "fromDmText": "{{name}}とのDMから",

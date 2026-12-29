@@ -10238,6 +10238,12 @@
     }
   },
   "issues": {
+    "inboxShort": "Входящие",
+    "myTasks": "Мои задачи",
+    "projectTasks": "Задачи проекта",
+    "addSubtask": "Добавить подзадачу",
+    "subtasks": "Подзадачи",
+    "subtask": "Подзадача",
     "handedBy": "передано от <0/>{{name}}",
     "fromDm": "из <0>твоего чата с {{name}}</0>",
     "fromDmText": "из твоего чата с {{name}}",

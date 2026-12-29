@@ -599,9 +599,11 @@ export function createMockPlanning(
           (i) => i.idleSince && (!projectId || (projectId === "none" ? !i.project : i.project?.id === projectId)),
         ).length,
       get: async (orgId, number) => {
-        const i = (await store(orgId)).issues.find((x) => x.number === number);
+        const { issues } = await store(orgId);
+        const i = issues.find((x) => x.number === number);
         if (!i) throw new MockNotFoundError("Issue não encontrada.");
-        return clone(i);
+        const subIssues = issues.filter((child) => child.parentIssueId === i.id);
+        return clone(subIssues.length ? { ...i, subIssues } : i);
       },
       create: async (orgId, input) => {
         const s = await store(orgId);
@@ -609,6 +611,7 @@ export function createMockPlanning(
         const author = await me();
         const issue: Issue = {
           id: mockId("iss"),
+          parentIssueId: input.parentIssueId,
           number: Math.max(0, ...s.issues.map((i) => i.number)) + 1,
           title: input.title.trim(),
           description: input.description?.trim() ?? "",

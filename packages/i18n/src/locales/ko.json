@@ -9247,6 +9247,12 @@
     }
   },
   "issues": {
+    "inboxShort": "받은 편지함",
+    "myTasks": "내 작업",
+    "projectTasks": "프로젝트 작업",
+    "addSubtask": "하위 작업 추가",
+    "subtasks": "하위 작업",
+    "subtask": "하위 작업",
     "handedBy": "<0/>{{name}}이(가) 넘김",
     "fromDm": "<0>{{name}}와(과)의 DM</0>에서",
     "fromDmText": "{{name}}와(과)의 DM에서",

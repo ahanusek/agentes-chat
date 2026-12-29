@@ -5559,6 +5559,8 @@ export interface IssueActivity {
 }
 
 export interface IssueInput {
+  /** A subtask inherits its parent’s audience on the server. */
+  parentIssueId?: string;
   title: string;
   description?: string;
   criteria?: string[];

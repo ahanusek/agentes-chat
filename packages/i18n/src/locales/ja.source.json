@@ -23278,6 +23278,24 @@
   "scopes.tiktok_videos_write.description": {
     "value": "Send a Drive video to the creator's TikTok drafts, where they finish the post. Each upload asks for approval."
   },
+  "issues.inboxShort": {
+    "value": "Inbox"
+  },
+  "issues.myTasks": {
+    "value": "My tasks"
+  },
+  "issues.projectTasks": {
+    "value": "Project tasks"
+  },
+  "issues.addSubtask": {
+    "value": "Add subtask"
+  },
+  "issues.subtasks": {
+    "value": "Subtasks"
+  },
+  "issues.subtask": {
+    "value": "Subtask"
+  },
   "issues.handedBy": {
     "value": "handed by <0/>{{name}}"
   },

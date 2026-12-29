@@ -88,10 +88,11 @@ function laidOut() {
   };
 }
 
-function Chat() {
+function Chat({ layout }: { layout?: "auto" | "stacked" }) {
   const [value, setValue] = useState("");
   return (
     <Composer
+      layout={layout}
       value={value}
       onChange={setValue}
       onSend={() => setValue("")}
@@ -104,6 +105,11 @@ function Chat() {
 
 /** `n` characters of words. */
 const words = (n: number) => "palavra ".repeat(Math.ceil(n / 8)).slice(0, n);
+
+test("the stacked layout leaves tools below even an empty draft", () => {
+  const { container } = render(<Chat layout="stacked" />);
+  expect(container.querySelector(".ac-composer")?.hasAttribute("data-wide")).toBe(true);
+});
 
 describe("the composer past one line", () => {
   test("goes wide when the words wrap beside the tools and back once they fit there, never flipping on its own", async () => {

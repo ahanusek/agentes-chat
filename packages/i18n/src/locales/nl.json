@@ -9650,6 +9650,12 @@
     }
   },
   "issues": {
+    "inboxShort": "Postvak IN",
+    "myTasks": "Mijn taken",
+    "projectTasks": "Projecttaken",
+    "addSubtask": "Subtaak toevoegen",
+    "subtasks": "Subtaken",
+    "subtask": "Subtaak",
     "handedBy": "overgedragen door <0/>{{name}}",
     "fromDm": "uit <0>je DM met {{name}}</0>",
     "fromDmText": "uit je DM met {{name}}",

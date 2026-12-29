@@ -368,7 +368,7 @@ void arrived
             </I18nextProvider>
           )}
         >
-          <AppProviders services={services}>
+          <AppProviders services={services} layout={inDesktopApp() ? "classic" : "web"}>
             <RouterProvider router={router} />
           </AppProviders>
         </ErrorBoundary>

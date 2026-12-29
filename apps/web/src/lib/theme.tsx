@@ -10,6 +10,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { useWebLayout } from "@/app/layout";
 import { STORAGE_KEYS, storage } from "./storage";
 
 export type ThemePreference = "light" | "dark" | "system";
@@ -24,14 +25,16 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 const media = () =>
   typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
-function readPreference(): ThemePreference {
+function readPreference(web: boolean): ThemePreference {
   const saved = storage.get(STORAGE_KEYS.theme);
+  if (!saved && web) return "dark";
   return saved === "light" || saved === "dark" ? saved : "system";
 }
 
 /** Light/dark via `data-theme` on <html> (tokens.css), following the system unless the person picks one. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [preference, setPreferenceState] = useState<ThemePreference>(readPreference);
+  const web = useWebLayout();
+  const [preference, setPreferenceState] = useState<ThemePreference>(() => readPreference(web));
   const [systemDark, setSystemDark] = useState(() => media()?.matches ?? false);
 
   useEffect(() => {
@@ -47,11 +50,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     switchTheme(resolved);
   }, [resolved]);
 
-  const setPreference = useCallback((value: ThemePreference) => {
-    setPreferenceState(value);
-    if (value === "system") storage.remove(STORAGE_KEYS.theme);
-    else storage.set(STORAGE_KEYS.theme, value);
-  }, []);
+  const setPreference = useCallback(
+    (value: ThemePreference) => {
+      setPreferenceState(value);
+      if (value === "system" && !web) storage.remove(STORAGE_KEYS.theme);
+      else storage.set(STORAGE_KEYS.theme, value);
+    },
+    [web],
+  );
 
   const value = useMemo(() => ({ preference, resolved, setPreference }), [preference, resolved, setPreference]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

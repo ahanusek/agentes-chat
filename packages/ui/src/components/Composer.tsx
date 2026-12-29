@@ -171,6 +171,8 @@ const OTHER_KEYS = "input, textarea, select, [contenteditable], [role='dialog'],
 const COMPOSER_CONTROLS = "button, a, input, select, textarea, label, canvas, [role='button'], [role='menuitem']";
 
 export interface ComposerProps {
+  /** Keep tools below the text even on a short draft. */
+  layout?: "auto" | "stacked";
   value: string;
   onChange: (value: string) => void;
   /**
@@ -566,7 +568,11 @@ function oneLineAt(el: HTMLTextAreaElement, width: number, oneLine: number): boo
  * a line near the edge never flips the box back and forth. The text that made it wide, and any that only adds to it,
  * never sends it back: two answers that disagreed on one text would flip it on every render until React gave up.
  */
-function useWideText(ref: RefObject<HTMLTextAreaElement | null>, value: string): boolean {
+function useWideText(
+  ref: RefObject<HTMLTextAreaElement | null>,
+  value: string,
+  layout: ComposerProps["layout"],
+): boolean {
   const [wide, setWide] = useState(false);
   // The last text found not to fit beside the tools: added to (`fitText`'s `grows`), it can't fit either.
   const tooLong = useRef<string | null>(null);
@@ -580,6 +586,7 @@ function useWideText(ref: RefObject<HTMLTextAreaElement | null>, value: string):
       setWide(false);
       return;
     }
+    if (layout === "stacked") return;
     if (value.includes("\n")) {
       setWide(true);
       return;
@@ -605,8 +612,8 @@ function useWideText(ref: RefObject<HTMLTextAreaElement | null>, value: string):
     const tools = [...row.querySelectorAll<HTMLElement>(":scope > .ac-composer__tools")];
     if (oneLineAt(el, el.offsetWidth - tools.reduce((sum, t) => sum + t.offsetWidth, 0), oneLine)) setWide(false);
     else tooLong.current = value;
-  }, [ref, value, wide]);
-  return wide;
+  }, [ref, value, wide, layout]);
+  return layout === "stacked" || wide;
 }
 
 /**
@@ -615,6 +622,7 @@ function useWideText(ref: RefObject<HTMLTextAreaElement | null>, value: string):
  * the buttons a band under it. Formatting floats over selected text. Focus on the whole box.
  */
 export function Composer({
+  layout,
   value,
   onChange,
   onSend,
@@ -702,7 +710,7 @@ export function Composer({
   const lastTracked = useRef<{ text: string; caret: number } | null>(null);
 
   useAutoGrow(ref, value, value.length > 0);
-  const wide = useWideText(ref, value);
+  const wide = useWideText(ref, value, layout);
   // Once the text is in: the caret after an inserted mention, or a selection put back.
   useLayoutEffect(() => {
     if (lastTracked.current?.text !== value) lastTracked.current = null;
@@ -1291,6 +1299,7 @@ export function Composer({
         <div
           ref={box}
           className={cx("ac-composer", className)}
+          data-layout={layout}
           data-wide={wide || undefined}
           data-disabled={disabled || undefined}
           data-dragging={dragging || undefined}

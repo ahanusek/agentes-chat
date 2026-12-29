@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { lazyDialog } from "@/lib/lazy-dialog";
 import { useToast } from "@/lib/toast";
+import { useWorkspace } from "@/workspace/Workspace";
 
 // The task's page comes when one opens: a message's text links tasks everywhere (the Home's feed too), and the task
 // page brings its conversation, which brings the whole chat.
@@ -28,6 +29,7 @@ export const InTaskConversation = createContext(false);
  * In a conversation, a task an agent names (its receipt, an issue's card) opens in its dialog over the conversation, not on its page: closing it leaves the person where they were.
  */
 export function InPlaceProvider({ children }: { children: ReactNode }) {
+  const space = useWorkspace();
   const [shown, setShown] = useState<Shown | null>(null);
   const close = useCallback(() => setShown(null), []);
   const value = useMemo<InPlace>(
@@ -37,7 +39,7 @@ export function InPlaceProvider({ children }: { children: ReactNode }) {
     [],
   );
   return (
-    <InPlaceContext.Provider value={value}>
+    <InPlaceContext.Provider value={space ? { issue: space.open } : value}>
       {children}
       {shown?.kind === "issue" && (
         <IssueOver key={shown.number} number={shown.number} talk={shown.talk} onClose={close} />

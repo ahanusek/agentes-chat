@@ -16,6 +16,7 @@ import { NavToggle } from "@/components/NavDrawer";
 import { useOrg } from "@/components/org-context";
 import { HeaderSearch } from "@/components/search/HeaderSearch";
 import { entityMenu } from "@/lib/entity-menu";
+import { useWorkspace } from "@/workspace/Workspace";
 import "./channel-header.css";
 
 /**
@@ -53,6 +54,7 @@ export function ChannelHeader({
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const personal = isPersonal(org);
+  const workspace = useWorkspace();
   const channelEntries = useChannelMenu();
   const wallpaper = useConversationWallpaperMenu({
     channelId: channel.id,
@@ -98,7 +100,7 @@ export function ChannelHeader({
             size="sm"
             variant="ghost"
             iconOnly
-            icon="sidebar"
+            icon={workspace ? "members" : "sidebar"}
             className="channel__icon channel__side-toggle"
             aria-label={t("sideColumn.title")}
             aria-pressed={columnOpen}

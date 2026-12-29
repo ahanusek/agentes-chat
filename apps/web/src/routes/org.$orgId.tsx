@@ -62,6 +62,8 @@ import { STORAGE_KEYS, storage } from "@/lib/storage";
 import { useWorkspaceAccent } from "@/lib/theme";
 import { watchSheets } from "@/lib/work-area";
 import { RealtimeProvider } from "@/realtime/context";
+import { WorkspaceContent } from "@/workspace/Navigation";
+import { WorkspaceShell } from "@/workspace/Workspace";
 
 /** A live file's own page (`org.$orgId.drive_.$fileId`): `/org/<org>/drive/<file>`. */
 const LIVE_FILE_PATH = /\/drive\/[^/]+\/?$/;
@@ -197,7 +199,7 @@ function OrgLayout() {
                           <ConnectAiProvider>
                             {/* One new agent's dialog for every way in (ADR 0164): the sidebar, the pages and the menus. */}
                             <NewAgentProvider>
-                              <div className="shell">
+                              <WorkspaceShell key={membership.id} focused={focused}>
                                 <CommandMenu />
                                 <LodiCursor />
                                 <LeaveChannelDialog />
@@ -240,14 +242,16 @@ function OrgLayout() {
                                             <FeedbackHost />
                                             <SupportChatHost />
                                             <ServerUpdateNotice />
-                                            <ConversationOutlet orgId={membership.id} />
+                                            <WorkspaceContent>
+                                              <ConversationOutlet orgId={membership.id} />
+                                            </WorkspaceContent>
                                           </WhoThinksHost>
                                         </DetailsHost>
                                       </CodingPanelProvider>
                                     </ComputerDialogProvider>
                                   </div>
                                 </div>
-                              </div>
+                              </WorkspaceShell>
                             </NewAgentProvider>
                           </ConnectAiProvider>
                         </AppStoreProvider>
