@@ -374,6 +374,14 @@ export function SignInScreen({
                   <Button
                     variant="secondary"
                     wide
+                    label={t("auth.code.ask")}
+                    onPress={() => router.push("/sign-in/device-code")}
+                  />
+                )}
+                {LAB && (
+                  <Button
+                    variant="secondary"
+                    wide
                     label={t("mobile.auth.server.scan")}
                     onPress={() => router.push("/scan")}
                   />
