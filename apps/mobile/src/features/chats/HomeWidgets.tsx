@@ -4,6 +4,7 @@ import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
+import { LAB } from "@/config";
 import { useOrg } from "@/providers/org";
 import { CardStrip, Icon, ListRow, PAGE_X, ROOMY_ROW, STRIP_GAP, StripButton, useFontScale, usePulse } from "@/ui";
 import { router } from "@/ui/navigation";
@@ -89,7 +90,7 @@ export const HomeWidgets = memo(function HomeWidgets({
     if (key === "set-default") return workspaceDefault?.onPress();
     choose.mutate(key === HOME ? null : key, { onError: failed });
   };
-  if (!home.error && !home.loading && widgets.length === 0 && !canAdd && !several) return null;
+  if (!home.error && !home.loading && widgets.length === 0 && (LAB || !canAdd) && !several) return null;
   // Closed on this phone before, it keeps its title, which opens it again.
   return (
     <CollapsibleSection

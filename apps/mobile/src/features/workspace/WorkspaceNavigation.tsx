@@ -1,8 +1,7 @@
 import { useNotificationCount } from "@agenteschat/client";
 import { useTranslation } from "react-i18next";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Icon, type IconName, PAGE_X, Pressable, Text } from "@/ui";
-import { LAB_MARK } from "@/ui/lab";
 import { router } from "@/ui/navigation";
 import { SPACE } from "@/ui/rhythm";
 import { useColors, useOrgId } from "../shared/hooks";
@@ -39,17 +38,6 @@ export function WorkspaceLinks() {
           <Icon name="right" size={14} color={c.muted} />
         </Pressable>
       ))}
-    </View>
-  );
-}
-
-export function LabHeading({ name }: { name: string }) {
-  return (
-    <View style={styles.title}>
-      <Image source={LAB_MARK} style={styles.mark} />
-      <Text variant="title2" numberOfLines={1} style={styles.label}>
-        {name}
-      </Text>
     </View>
   );
 }
@@ -93,14 +81,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACE[2],
   },
   label: { flex: 1, fontWeight: "600" },
-  title: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: SPACE[3],
-    marginHorizontal: PAGE_X,
-    marginVertical: SPACE[3],
-  },
-  mark: { width: 34, height: 34, borderRadius: 9 },
   tabs: {
     position: "absolute",
     left: 0,

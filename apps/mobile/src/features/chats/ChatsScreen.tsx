@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { frameClock } from "@/agent/clock";
-import { APP_NAME, LAB } from "@/config";
+import { LAB } from "@/config";
 import { afterLaunch } from "@/lib/after-launch";
 import { markFirstRows } from "@/lib/perf";
 import { hydrateSavedChat, hydrateSavedTab } from "@/lib/snapshot";
@@ -62,7 +62,7 @@ import { useTabHeader } from "../shared/tabHeader";
 import { useUnanswered } from "../shared/unanswered";
 import { alongInAccessory } from "../work-along/logic";
 import { useHasWorkAlong } from "../work-along/WorkAlong";
-import { LabHeading, WorkspaceLinks } from "../workspace/WorkspaceNavigation";
+import { WorkspaceLinks } from "../workspace/WorkspaceNavigation";
 import { ChatsSplit, OpenFirstChat, SplitHandoff } from "./ChatsSplit";
 import { DeletingNotice } from "./DeletingNotice";
 import { filterCounts, filterRows, type ListFilter } from "./filter";
@@ -624,7 +624,6 @@ function Home() {
         </>
       )}
     >
-      {LAB && <LabHeading name={org?.name ?? APP_NAME} />}
       <HomeFocus
         onFresh={setFresh}
         recent={

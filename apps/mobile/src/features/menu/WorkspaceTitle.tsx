@@ -1,9 +1,11 @@
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import Animated, { Keyframe, type SharedValue } from "react-native-reanimated";
+import { LAB } from "@/config";
 import { useOrg } from "@/providers/org";
 import { Icon, Text, useTheme } from "@/ui";
+import { LAB_MARK } from "@/ui/lab";
 import { router } from "@/ui/navigation";
 import { SPACE } from "@/ui/rhythm";
 import { motion } from "@/ui/theme";
@@ -57,7 +59,7 @@ export const WorkspaceTitle = memo(function WorkspaceTitle({ y }: { y: SharedVal
     >
       {isMine(org) ? null : (
         <Animated.View key={`mark ${orgId}`} {...(comes ? { entering: MARK_IN } : {})}>
-          <WorkspaceMark org={org} size={MARK} />
+          {LAB ? <Image source={LAB_MARK} style={styles.mark} /> : <WorkspaceMark org={org} size={MARK} />}
         </Animated.View>
       )}
       <Animated.View key={`name ${orgId}`} style={styles.words} {...(comes ? { entering: NAME_IN } : {})}>
@@ -76,6 +78,7 @@ export const WorkspaceTitle = memo(function WorkspaceTitle({ y }: { y: SharedVal
 });
 
 const styles = StyleSheet.create({
+  mark: { width: MARK, height: MARK, borderRadius: SPACE[2] },
   words: { flexShrink: 1 },
   // The arrow belongs to the name: 4 from its last letter.
   arrow: { marginLeft: -SPACE[2] },

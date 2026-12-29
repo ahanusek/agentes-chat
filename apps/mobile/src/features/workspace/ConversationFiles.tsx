@@ -25,7 +25,7 @@ export function ConversationFiles({ channelId }: { channelId: string }) {
       ) : files.isError && !files.data ? (
         <LoadFailed error={files.error} onRetry={() => void files.refetch()} size="page" />
       ) : shown.length === 0 ? (
-        <NoneHere title={t("drive.noResults")} />
+        <NoneHere title={t("codeSessions.files.empty")} />
       ) : (
         shown.map((file) => (
           <ListRow
