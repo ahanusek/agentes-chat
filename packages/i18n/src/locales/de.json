@@ -9617,6 +9617,12 @@
     }
   },
   "issues": {
+    "inboxShort": "Posteingang",
+    "myTasks": "Meine Aufgaben",
+    "projectTasks": "Projektaufgaben",
+    "addSubtask": "Unteraufgabe hinzufügen",
+    "subtasks": "Unteraufgaben",
+    "subtask": "Unteraufgabe",
     "handedBy": "übergeben von <0/>{{name}}",
     "fromDm": "aus <0>deiner DM mit {{name}}</0>",
     "fromDmText": "aus deiner DM mit {{name}}",

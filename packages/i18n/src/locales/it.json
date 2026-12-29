@@ -9961,6 +9961,12 @@
     }
   },
   "issues": {
+    "inboxShort": "Posta in arrivo",
+    "myTasks": "Le mie attività",
+    "projectTasks": "Attività del progetto",
+    "addSubtask": "Aggiungi sottoattività",
+    "subtasks": "Sottoattività",
+    "subtask": "Sottoattività",
     "handedBy": "passata da <0/>{{name}}",
     "fromDm": "dalla <0>tua DM con {{name}}</0>",
     "fromDmText": "dalla tua DM con {{name}}",

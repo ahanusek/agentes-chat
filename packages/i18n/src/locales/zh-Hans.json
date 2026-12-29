@@ -9285,6 +9285,12 @@
     }
   },
   "issues": {
+    "inboxShort": "收件箱",
+    "myTasks": "我的任务",
+    "projectTasks": "项目任务",
+    "addSubtask": "添加子任务",
+    "subtasks": "子任务",
+    "subtask": "子任务",
     "handedBy": "由 <0/>{{name}} 移交",
     "fromDm": "来自<0>你与 {{name}} 的私信</0>",
     "fromDmText": "来自你与 {{name}} 的私信",

@@ -10433,6 +10433,12 @@ export const ptBR = {
     },
   },
   issues: {
+    inboxShort: "Caixa de entrada",
+    myTasks: "Minhas tarefas",
+    projectTasks: "Tarefas do projeto",
+    addSubtask: "Adicionar subtarefa",
+    subtasks: "Subtarefas",
+    subtask: "Subtarefa",
     handedBy: "passada por <0/>{{name}}",
     fromDm: "da <0>sua DM com {{name}}</0>",
     fromDmText: "da sua DM com {{name}}",

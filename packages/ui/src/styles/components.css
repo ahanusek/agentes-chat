@@ -10429,6 +10429,12 @@ html:not([data-pointer]) .ac-react:focus-visible {
   --composer-rest: rgba(255, 255, 255, 0.07);
   --composer-rest-ink: rgba(255, 255, 255, 0.34);
 }
+.ac-composer[data-layout="stacked"] {
+  --composer-r: var(--radius-lg);
+  --composer-btn: var(--control-h-sm);
+  --composer-key: var(--composer-send, var(--ink));
+  --composer-key-ink: var(--composer-send-ink, var(--surface));
+}
 .ac-composer:focus-within {
   box-shadow:
     0 0 0 1px var(--composer-edge-focus),

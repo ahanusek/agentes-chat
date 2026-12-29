@@ -9564,6 +9564,12 @@
     }
   },
   "issues": {
+    "inboxShort": "Gelen kutusu",
+    "myTasks": "Görevlerim",
+    "projectTasks": "Proje görevleri",
+    "addSubtask": "Alt görev ekle",
+    "subtasks": "Alt görevler",
+    "subtask": "Alt görev",
     "handedBy": "devreden: <0/>{{name}}",
     "fromDm": "<0>{{name}} ile DM'inden</0>",
     "fromDmText": "{{name}} ile DM'inden",

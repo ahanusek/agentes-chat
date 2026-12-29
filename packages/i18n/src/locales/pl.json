@@ -10286,6 +10286,12 @@
     }
   },
   "issues": {
+    "inboxShort": "Skrzynka",
+    "myTasks": "Moje zadania",
+    "projectTasks": "Zadania projektu",
+    "addSubtask": "Dodaj podzadanie",
+    "subtasks": "Podzadania",
+    "subtask": "Podzadanie",
     "handedBy": "przekazane przez <0/>{{name}}",
     "fromDm": "z <0>twojej rozmowy z {{name}}</0>",
     "fromDmText": "z twojej rozmowy z {{name}}",

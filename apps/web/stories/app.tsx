@@ -6,6 +6,7 @@ import { redrawSkies, SKY_FRAME_MS, seededRandom, trackInput } from "@agentescha
 import type { StoryContext, StoryObj } from "@storybook/react-vite";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { createPortal } from "react-dom";
+import type { Layout } from "@/app/layout";
 import { AppProviders, type AppServices } from "@/app/providers";
 import { createQueryClient } from "@/app/query-client";
 import { DesktopWindowButtons } from "@/components/DesktopWindowButtons";
@@ -26,6 +27,7 @@ import { forgetStorage } from "./fresh";
 export { ADA_ID, ATLAS_ID, ENG_ID, GENERAL_ID, NOW, ORG_ID } from "../test/fake-api";
 
 type ScreenOptions = {
+  layout?: Layout;
   /** Overrides for `seedState`, or a function that changes the seeded state (its return value replaces it). */
   state?: Partial<FakeState> | ((state: FakeState) => FakeState | undefined);
   /** The app's language when the catalog's `locale` global is left at English. */
@@ -295,7 +297,7 @@ export function screen(path: string, options: ScreenOptions = {}): StoryObj {
         // the window, so that nothing makes the catalog's page taller than it: the capture grows the window for a
         // taller page, and the skies redraw on that resize.
         <div data-whole-window="" style={{ position: "fixed", inset: 0, overflow: "hidden" }}>
-          <AppProviders services={services}>
+          <AppProviders services={services} layout={options.layout}>
             <RouterProvider router={router} />
             {/* On Windows the window's buttons, beside the app's root as `mountWindowButtons` puts them: over its
                 dialogs, which open in the page's body too. */}

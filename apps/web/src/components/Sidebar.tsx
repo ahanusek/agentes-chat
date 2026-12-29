@@ -167,6 +167,8 @@ import { whenSeen } from "@/lib/unseen";
 import { type AddWay, addWays, type WorkspaceGroup } from "@/lib/workspaces";
 import type { SettingsSection } from "@/pages/settings-sections";
 import { useStreams } from "@/realtime/context";
+import { WorkspaceLinks } from "@/workspace/Navigation";
+import { useWorkspace } from "@/workspace/Workspace";
 import { AgentAvatar } from "./AgentAvatar";
 import { AgentWorkLine } from "./AgentWorkLine";
 import { AgoraButton } from "./Agora";
@@ -299,6 +301,7 @@ export const Sidebar = memo(function Sidebar() {
   const { org, me } = useOrg();
   const orgId = org.id;
   const personal = isPersonal(org);
+  const space = useWorkspace();
   // How people and agents are listed (the chat settings): the faces' size follows it (`data-list`).
   const listStyle: ChatListStyle = listStyleOf(org.chatPrefs);
   const dir = useDirectory(orgId);
@@ -485,8 +488,9 @@ export const Sidebar = memo(function Sidebar() {
   const compact = useMediaQuery(COMPACT_QUERY);
   const tablet = useMediaQuery(TABLET_QUERY);
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
-  const rail = !compact && collapsed;
-  const float = tablet && !collapsed;
+  const rail = !compact && collapsed && !(space && tablet);
+  const float = !space && tablet && !collapsed;
+  const singleColumn = space && !rail;
 
   // Each row opens its DM: the agents that talk to me, and any whose DM holds something for me whoever it answers, a
   // teammate's private agent too (unlisted, so from every agent: ADR 0085 addendum of 2026-11-29). The rest stay on
@@ -721,7 +725,12 @@ export const Sidebar = memo(function Sidebar() {
     // The tools in sight, the app store's row after them (with the inbox alone, right under it).
     tools: (
       <div className="sidebar__group sidebar__tools">
-        {listed.length > 0 && <ToolList items={listed} row={toolRow} />}
+        {listed.length > 0 && (
+          <ToolList
+            items={singleColumn ? listed.filter((item) => item !== "waiting" && item !== "issues") : listed}
+            row={toolRow}
+          />
+        )}
         <AppStoreRow />
       </div>
     ),
@@ -934,7 +943,7 @@ export const Sidebar = memo(function Sidebar() {
     <>
       {/* The inbox heads the list: what waits on me, counted, then the conversations (the app store is in the column). */}
       <div className="sidebar__block" data-section="tools">
-        <div className="sidebar__group sidebar__tools">{toolRow("waiting")}</div>
+        <div className="sidebar__group sidebar__tools">{!singleColumn && toolRow("waiting")}</div>
       </div>
       {favoriteRows.length > 0 && (
         <div className="sidebar__block" data-section="favorites">
@@ -1039,9 +1048,9 @@ export const Sidebar = memo(function Sidebar() {
   const main = (
     <>
       {/* A team's list rises from its horizon, how busy its agents are. */}
-      {!personal && <SidebarHorizon working={working} total={dir.agents.length} />}
+      {!personal && !singleColumn && <SidebarHorizon working={working} total={dir.agents.length} />}
       <div className="sidebar__top">
-        <WorkspaceSky part="side" rail={rail && personal} />
+        {!singleColumn && <WorkspaceSky part="side" rail={rail && personal} />}
         {personal ? (
           // A personal workspace (ADR 0159): the person on top (their account, settings and workspaces in one menu),
           // Agora, the bell and the collapse beside them. The desktop app's title bar has its own collapse
@@ -1053,12 +1062,12 @@ export const Sidebar = memo(function Sidebar() {
           </div>
         ) : (
           <div className="sidebar__org">
-            <WorkspaceMenu summary={summary} compact={compact} />
+            <WorkspaceMenu summary={singleColumn ? null : summary} compact={compact} />
           </div>
         )}
       </div>
       {/* A personal workspace's search, over the list; the rail keeps ⌘K and More's Go to. */}
-      {personal && !rail && <SidebarFind />}
+      {(personal || singleColumn) && !rail && <SidebarFind />}
 
       {/* A right click on the space between the rows (not on a row or a header, which have their own) opens the
           sidebar's menu; a link with no menu of its own (a tool) keeps the browser's. */}
@@ -1071,6 +1080,7 @@ export const Sidebar = memo(function Sidebar() {
         onKeyDown={(e) => spaceEvent(e) && sidebarMenu.onKeyDown(e)}
         onContextMenu={(e) => spaceEvent(e) && sidebarMenu.onContextMenu(e)}
       >
+        {singleColumn && <WorkspaceLinks space={space} count={unreadNotifications} />}
         {personal
           ? sectionOrder.order
               .filter((id) => personalBlocks[id])
@@ -1078,6 +1088,21 @@ export const Sidebar = memo(function Sidebar() {
           : teamList}
       </div>
       <SidebarUnreadHint listRef={navRef} />
+      {singleColumn && !personal && (
+        <div className="ws-foot">
+          <div className="ws-more">
+            <MoreTools items={toolOrder} countOf={countOf} onCustomize={() => setCustomizing(true)} home />
+            <AppStoreTile />
+            <AgoraButton className="sidebar__agora" align="end" />
+            <HelpMenu />
+          </div>
+          <div className="ws-user">
+            <AccountMenu />
+            <span>{me.user.name}</span>
+            {(!tablet || compact) && <Button {...collapseProps} size="sm" />}
+          </div>
+        </div>
+      )}
 
       {/* A personal workspace's end (ADR 0159): one More, holding Início, Go to and every tool not in sight; on the rail,
           Help under it. */}
@@ -1113,14 +1138,18 @@ export const Sidebar = memo(function Sidebar() {
     <nav
       className="sidebar"
       aria-label={t("shell.nav")}
-      data-layout={personal ? undefined : "column"}
+      data-layout={personal || singleColumn ? undefined : "column"}
       data-list={listStyle}
       data-rail={rail}
       data-float={float || undefined}
       ref={sideRef}
+      onClickCapture={(e) => {
+        if (!space || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (e.target instanceof Element && e.target.closest("a.sidebar__item")) space.show("chat");
+      }}
       {...drawer?.navProps}
     >
-      {personal ? (
+      {personal || singleColumn ? (
         main
       ) : (
         <>
@@ -1162,7 +1191,7 @@ export const Sidebar = memo(function Sidebar() {
           <div className="sidebar__main">{main}</div>
         </>
       )}
-      {!rail && !compact && !float && <SidebarGrip personal={personal} />}
+      {!rail && !compact && !float && !(space && tablet) && <SidebarGrip personal={personal || !!space} />}
       <SidebarNavWatcher navRef={navRef} tablet={tablet} listVersion={listVersion} />
     </nav>
   );
@@ -1976,7 +2005,7 @@ function MoreTools({
   tile = false,
 }: {
   items: SidebarItem[];
-  row: (id: SidebarItem) => ReactNode;
+  row?: (id: SidebarItem) => ReactNode;
   countOf: (id: SidebarItem) => ReactNode;
   onCustomize: () => void;
   /** At a personal workspace's end (ADR 0159): Início and Go to open its list, and it opens upward. */
@@ -2068,7 +2097,7 @@ function MoreTools({
           <span className="ac-menu__label">{t("shell.customizeSidebar")}</span>
         </button>
       </Popover>
-      <div className="sidebar__more-active">{items.map(row)}</div>
+      {row && <div className="sidebar__more-active">{items.map(row)}</div>}
     </>
   );
 }
@@ -3098,6 +3127,7 @@ function WorkspaceMenu({ summary, compact }: { summary: string | null; compact: 
   const navigate = useNavigate();
   const invite = useInviteDialog();
   const afterMenu = useRef<(() => void) | null>(null);
+  const workspace = useWorkspace();
   const label = t("shell.workspaceMenuOf", { name: org.name });
   const settings = (section?: SettingsSection) => () =>
     void (section
@@ -3106,7 +3136,11 @@ function WorkspaceMenu({ summary, compact }: { summary: string | null; compact: 
   // The header's mark and words, on it and on the menu that opens over it.
   const face = (open: boolean) => (
     <>
-      <OrgMark logo={org.logo} className="sidebar__org-mark" />
+      {workspace && !org.logo ? (
+        <span className="ws-mark" aria-hidden="true" />
+      ) : (
+        <OrgMark logo={org.logo} className="sidebar__org-mark" />
+      )}
       <span className="sidebar__org-text">
         <HeaderMenuName name={org.name} open={open} />
         {/* One fact, whole: where it lives (the Cloud, this computer or one's own server), else its counts. */}

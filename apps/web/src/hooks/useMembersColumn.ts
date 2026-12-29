@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { COMPACT_QUERY, DESKTOP_QUERY, useMediaQuery } from "@/components/NavDrawer";
 import { useOrg } from "@/components/org-context";
 import { STORAGE_KEYS, storage } from "@/lib/storage";
+import { useWorkspace } from "@/workspace/Workspace";
 
 /** Under this, a DM's sidebar leaves the chat too little room beside it: it floats over the chat, closed at first. */
 export const DM_SIDE_NARROW_QUERY = "(max-width: 1099px)";
@@ -36,8 +37,26 @@ export function useSideColumn(prefix: string, sheetQuery: string, openQuery: str
   return { open: compact ? sheet : column, column, sheet: compact && sheet, toggle, closeSheet };
 }
 
+/** The web drawer borrows the same space without changing the saved choice for the conversation. */
+function useConversationColumn(prefix: string, sheet: string, wide: string) {
+  const workspace = useWorkspace();
+  const panel = useSideColumn(prefix, sheet, wide, workspace ? false : undefined);
+  if (!workspace?.current) return panel;
+  return {
+    ...panel,
+    open: false,
+    column: false,
+    sheet: false,
+    toggle: () => {
+      workspace.close();
+      if (!panel.open) panel.toggle();
+    },
+  };
+}
+
 /** A channel's members, as the header's toggle shows them: a column, or on a phone a sheet over the channel. */
-export const useMembersColumn = () => useSideColumn(STORAGE_KEYS.membersColumn, COMPACT_QUERY, DESKTOP_QUERY);
+export const useMembersColumn = () => useConversationColumn(STORAGE_KEYS.membersColumn, COMPACT_QUERY, DESKTOP_QUERY);
 
 /** The sidebar of a DM with an agent: a column on a wide window, else floating over the chat. */
-export const useDmSidebar = () => useSideColumn(STORAGE_KEYS.dmSidebar, DM_SIDE_NARROW_QUERY, DM_SIDE_WIDE_QUERY);
+export const useDmSidebar = () =>
+  useConversationColumn(STORAGE_KEYS.dmSidebar, DM_SIDE_NARROW_QUERY, DM_SIDE_WIDE_QUERY);

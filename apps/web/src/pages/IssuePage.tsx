@@ -248,7 +248,7 @@ export function IssueDialog({
  * The dialog's actions behind one ⋯ beside the ×, so "#131" and the title keep the bar: its own page and, after a
  * divider, Excluir tarefa for who may.
  */
-function IssueMore({ issue: i }: { issue: Issue }) {
+export function IssueMore({ issue: i }: { issue: Issue }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const navigate = useNavigate();
@@ -421,7 +421,7 @@ export function IssueDetails({
 }
 
 /** The title, edited in place (the kit's InlineName): Enter or leaving the field saves it, Esc keeps the old title. */
-function IssueTitle({ issue: i, onSaved }: { issue: Issue; onSaved: () => void }) {
+export function IssueTitle({ issue: i, onSaved }: { issue: Issue; onSaved: () => void }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const action = useIssueAction(org.id);
@@ -456,7 +456,15 @@ function IssueTitle({ issue: i, onSaved }: { issue: Issue; onSaved: () => void }
  * The description, edited in place in the wiki's visual editor (Markdown all the same: agents read and write it as
  * ever): leaving it, Esc or ⌘↵ saves it. Read, its boxes tick where they are.
  */
-function IssueDescription({ issue: i, hasFiles, onSaved }: { issue: Issue; hasFiles: boolean; onSaved: () => void }) {
+export function IssueDescription({
+  issue: i,
+  hasFiles,
+  onSaved,
+}: {
+  issue: Issue;
+  hasFiles: boolean;
+  onSaved: () => void;
+}) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const action = useIssueAction(org.id);
@@ -1101,7 +1109,7 @@ function History({ activity, loaded }: { activity: IssueActivity[]; loaded: bool
 }
 
 /** What a task's fields offer and how each changes it, for the strip at its top. */
-function useIssueFields(i: Issue) {
+export function useIssueFields(i: Issue) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const action = useIssueAction(org.id);

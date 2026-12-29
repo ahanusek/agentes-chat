@@ -10821,6 +10821,12 @@ export const en = {
     },
   },
   issues: {
+    inboxShort: "Inbox",
+    myTasks: "My tasks",
+    projectTasks: "Project tasks",
+    addSubtask: "Add subtask",
+    subtasks: "Subtasks",
+    subtask: "Subtask",
     /** A task another agent handed over: on its card and after its title in the list. */
     handedBy: "handed by <0/>{{name}}",
     /** Where a handed task came from, for a reader of that DM. */
